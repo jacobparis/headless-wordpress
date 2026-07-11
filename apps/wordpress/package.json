@@ -1,0 +1,8 @@
+{
+  "name": "@headless-wordpress/wordpress",
+  "private": true,
+  "scripts": {
+    "build": "echo 'WordPress is built from Dockerfile.vercel'",
+    "typecheck": "echo 'No TypeScript in WordPress service'"
+  }
+}

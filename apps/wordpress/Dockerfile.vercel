@@ -1,0 +1,25 @@
+FROM wordpress:7.0.0-php8.5-apache
+
+ARG SQLITE_PLUGIN_VERSION=2.2.23
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL "https://downloads.wordpress.org/plugin/sqlite-database-integration.${SQLITE_PLUGIN_VERSION}.zip" -o /tmp/sqlite.zip \
+    && unzip -q /tmp/sqlite.zip -d /usr/src/wordpress/wp-content/plugins \
+    && cp -a /usr/src/wordpress/. /var/www/html/ \
+    && curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp \
+    && chmod +x /usr/local/bin/wp \
+    && rm /tmp/sqlite.zip
+
+COPY wp-config.php /var/www/html/wp-config.php
+COPY headless.php /var/www/html/wp-content/mu-plugins/headless.php
+COPY .htaccess /var/www/html/.htaccess
+COPY entrypoint.sh /usr/local/bin/vercel-wordpress
+
+RUN mkdir -p /opt/wordpress \
+    && cp /var/www/html/wp-content/plugins/sqlite-database-integration/db.copy /opt/wordpress/db.php \
+    && chmod +x /usr/local/bin/vercel-wordpress \
+    && chown -R www-data:www-data /var/www/html
+
+ENTRYPOINT ["vercel-wordpress"]
